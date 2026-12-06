@@ -68,17 +68,19 @@ Signed in, the `loomy` provider appears on its own; before that it is
 hidden — the hiding is the design, a dead model is what it prevents. The
 model list is read live from the gateway's `/api/v1/models` and refreshes
 as the sign-in state changes; when the gateway is unreachable the plugin
-falls back to the built-in 2026-10-28 snapshot (chat models only). Bearer
+falls back to the built-in 2026-11-17 snapshot (chat models only). Bearer
 auth on the gateway calls is injected by the host itself. The rows carry
 the vendors' own display names — a model the name table doesn't know
 keeps its cleaned gateway name with the leading brand word set right —
-and the reasoning efforts each vendor's own docs vouch for, intersected
-with the gateway row's `reasoning_efforts` declaration (the gateway
-serves every thinking row the same five values, but the vendors' pages
-say otherwise: DeepSeek's medium/xhigh are aliases of high, Qwen's high
-is xhigh, Kimi K2.6 has no effort parameter at all — only none's
-turn-it-off). The picker's Default sends no field and the gateway's own
-default gear applies.
+and the reasoning gears its vendor's docs name — a curated per-model table
+(DeepSeek and GLM: low / high / max, the DeepSeek menu also read off the
+desktop picker; qwen: low / medium / xhigh; MiMo: no gears at all (its
+docs run thinking on a thinking.type switch); Spark:
+none / low / high), not the gateway's five-level `reasoning_efforts` stamp,
+which is boilerplate and wrong for all six. A row the table does not name
+keeps its declaration passed through as it stands; a row that declares
+nothing — `auto` — falls back to the fixed low/medium/high. The picker's
+Default sends no field and the gateway's own default gear applies.
 
 ### Points in the TUI, and the daily renewal
 
@@ -138,23 +140,31 @@ conversation to another account. Any other 401/403 is the sign-in's end.
 
 Signed in, the model list is read live from `GET /api/v1/models`: capabilities
 become the tool / reasoning / image bits, the context and output limits pass
-through, and every model carries the low/medium/high reasoning-effort
-variants. The gateway prints each model's point rate as a suffix on its
-display name (`MiniMax M3 （x4.0）` — ASCII and full-width brackets both
+through, and every model carries the reasoning gears its vendor's docs name
+(the curated per-model table: DeepSeek and GLM low / high / max, qwen
+low / medium / xhigh, MiMo no gears, Spark none / low / high), a row
+the table does not name falling back to its `reasoning_efforts` declaration
+as it stands — with the fixed low/medium/high only for a row that declares
+none. The
+gateway prints each model's point rate as a suffix on its display name
+(`MiniMax M3 （x4.0）` — ASCII and full-width brackets both
 occur); the plugin splits that off — the name stays clean, and the rate
 rides the model record, the field the host's picker reads the multiplier
 from. A model the
 upstream itself declares free — the words 免费 in the name, or a rate of
 exactly zero — carries a `free` bit; no rate at all is not free. Rows that
-aren't chat models stay off the chat list — the image generators say so in
-their `type`, and carry an image generator's name besides, read by the same
-words the host's own image-model catalog reads, so a row that ships no
-`type` at all stays off just the same: chatting into one is a failure.
+aren't chat models stay off the chat list — the image and video generators
+say so in their `type`, and carry a generator's name besides, read by the
+same words the host's own image- and video-model catalogs read, so a row
+that ships no `type` at all stays off just the same: chatting into one is
+a failure.
 
 The image generators come back beside the chat list from a roster the
 plugin itself keeps — the three it vouches for, each under the display
 name the roster gives it, with the live row's own facts (the limits, the
-capability bits) riding beside. An entry is in the table only while the
+capability bits) riding beside and the record's `api.url` aimed at the
+gateway's own image route — `{apiBase}/images/generations` — not the chat
+one. An entry is in the table only while the
 live catalog names its id: a generator Loomy retires leaves at the next
 answer with no release needed, and a generator it adds waits for the
 release that names it here. No entry is in the fallback tables — with no
@@ -165,12 +175,27 @@ host's own image-model catalog reads (`qwen-image`, `seedream`… —
 `Hy-Image` is not among those words), and until the host learns to keep a
 plugin's generators out of the chat list too (yetone/magpie#2792) they
 show there as chips as well: leave them unticked, and no agent chats into
-one.
+one. The video generators read beside them from a second roster, the same
+mechanism word for word: a video word list (`seedance`, `sora`, `kling`…
+— `seedance` is ByteDance's video line, `seedream` its image one, and the
+two lists never hit each other's rows) keeps the video rows off the chat
+list — the only gate that does, measured 2026-11-28: the gateway ships no
+video type, its three seedance rows (`seedance-2-0-fast`, `seedance-2-0`,
+`seedance-2-5`, ids and names verbatim) stamp themselves `type:"chat"`
+and carry the video nature only in `output_modalities`, which is why 0.2.3
+showed them as chat choices — and the roster puts the vouched-for ones
+back, live-gated like the image one, the fallback carrying none. On the
+record shape the `capabilities.output.video` bit is measured ground (read
+2026-11-28 at magpie 0.1.38xx: the host projects `outputs` off the
+mapping's true keys, the array the video badge lights from), and so is the
+draw — a seedance clip rendered end to end on 2026-11-28 (magpie
+0.1.5032), while the `{apiBase}/videos/generations` spelling those records
+aim at stays inferred.
 
 The live list is the source of truth and wins the moment it answers. Without
 a session, on an empty answer or a failed ask, the plugin falls back to the
 built-in table in the code — a snapshot of this same catalog's text models
-as measured on 2026-10-28, aging only as the gateway's own catalog moves
+as measured on 2026-11-17, aging only as the gateway's own catalog moves
 on; the snapshot's rates and free bits go back to the host with it, and a
 failed ask is marked as one, so the editor knows the list is the plugin's
 defaults and not the account's. The table below is what the gateway itself
@@ -179,11 +204,8 @@ served on that day, kept here as a field guide:
 | Model | Display name | Rate | Notes |
 |---|---|---|---|
 | `spark-x2.6` | Spark-X2.6 正式版(限时免费) | x0.0 | thinking |
-| `spark-x` | Spark-X2.5（限时免费） | x0.0 | thinking |
 | `DeepSeek-V4.1-Flash` | DeepSeek V4.1 Flash | x2.0 | thinking, image |
-| `MiniMax-M3` | MiniMax M3 | x4.0 | thinking, image |
-| `Kimi-k2.6` | Kimi k2.6 | x6.5 | thinking, image |
-| `qwen-3.8-max` | Qwen 3.8 Max | x12.0 | thinking |
+| `deepseek-v4-flash-1017` | DeepSeek V4.1 Flash 1017 | x2.0 | thinking, image |
 | `GLM-5.3-Flash` | GLM 5.3 Flash | x0.8 | thinking, image |
 | `qwen3.8-flash` | qwen 3.8 flash | x0.8 | thinking, image |
 | `mimo-v2.5` | MiMo V2.5 | x3.3 | thinking, image, audio |
@@ -193,10 +215,14 @@ served on that day, kept here as a field guide:
 | `qwen-image-3.0-pro` | qwen image 3.0 pro | — | image generation |
 
 The three image-generation rows declare `output_modalities: ["image"]` —
-they draw pictures rather than answer in text, and how their answers ride
-the chat endpoint is unverified. What a model's editor chip says beside an
-older build's list: a generator ticked then and unticked now is the
-roster's entry back again, no longer a pick the list has forgotten.
+they draw pictures rather than answer in text, and that is why they take
+the image route: measured 2026-11-17, the chat route answers each of them
+with 404 ("this model is not open yet"), while `images/generations` with
+`{model, prompt, n}` draws. Their records hang no reasoning-effort
+variants — a generator has no gears to offer. What a model's editor chip
+says beside an older build's list: a generator ticked then and unticked
+now is the roster's entry back again, no longer a pick the list has
+forgotten.
 
 ## Usage
 
@@ -255,19 +281,28 @@ in one go.
 - **The point rate exists only as the display name's suffix.** Loomy ships no
   structured rate field; the plugin splits the suffix off but cannot verify
   any amount against the catalog.
-- **Image input differs per model family.** Verified on the earlier catalog's
-  `deepseek-v4-flash-0731` (since retired): it read only the gateway's
-  private `<image_base64>…</image_base64>` marker (a standard `image_url` is
-  cut off as text), while the GLM models are the opposite — only `image_url`,
-  and the marker breaks them. The rewrite is a planned second iteration;
-  until it lands, image input is reliable on the GLM family alone, and the
-  newer `DeepSeek-V4.1-Flash` declares image input whose shape on this
-  gateway is unverified.
-- **`reasoning_effort` is ignored on non-thinking models.** Every model
-  carries the low/medium/high variants the way the client hangs them; the
-  upstream drops the field on the models that don't think — a known behavior.
-  Which models think is whatever the live catalog declares — on 2026-10-28
-  most text models did, not only the spark pair.
+- **Image input differs per model family.** The gateway's live rows
+  declare image input for the vision families (read 2026-11-17: the
+  DeepSeek pair, GLM, qwen, MiMo), and the plugin's records carry the
+  bit in every spelling a host reads — flat, nested, and the
+  `capabilities.input` mapping magpie's image badge marks off — so the
+  badge shows. The wire shape is another matter, verified on the earlier
+  catalog's `deepseek-v4-flash-0731` (since retired): it read only the
+  gateway's private `<image_base64>…</image_base64>` marker (a standard
+  `image_url` is cut off as text), while the GLM models are the
+  opposite — only `image_url`, and the marker breaks them. Translating
+  to each family's shape is a planned second iteration; until it lands,
+  a host's own attachment flow is reliable on the GLM family alone, and
+  the current DeepSeek rows' shape on this gateway is unverified.
+- **`reasoning_effort` is ignored on non-thinking models.** The variants
+  follow the curated per-vendor level table (DeepSeek and GLM low / high /
+  max, qwen low / medium / xhigh, MiMo no gears, Spark none / low /
+  high); a row the table does not name keeps its `reasoning_efforts`
+  declaration as it stands, with the fixed low/medium/high only as the
+  fallback for a row that declares none. The upstream drops the field on
+  the models that don't think — a known behavior. Which models think is
+  whatever the live catalog declares — on 2026-11-17 most text models did,
+  not only the spark pair.
 - **Streaming tool calls are not yet verified on a real account.** The
   desktop gateway's tool_calls streaming has no recorded real-machine run
   behind it; it is the first thing to check with your agent's tool loop. If
